@@ -61,6 +61,15 @@ class InformationalResponseTest < Minitest::Test
     assert_equal %w[first second], [connection.get.body, connection.get.body]
   end
 
+  def test_connection_can_be_used_again_after_head
+    # a HEAD response has no body, whatever its Content-Length
+    head = "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\n"
+    connection = connect(EARLY_HINTS + head, SECOND, persistent: true)
+
+    assert_equal 200, connection.head.status
+    assert_equal 'second', connection.get.body
+  end
+
   def test_switching_protocols_is_final
     response = connect("HTTP/1.1 101 Switching Protocols\r\nUpgrade: foo\r\n\r\n").get
 
